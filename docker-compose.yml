@@ -40,7 +40,9 @@ services:
       POSTGRES_USER: ${PGUSER}
       POSTGRES_PASSWORD: ${PGPASSWORD}
     ports:
-      - 5433:5432
+      # Only reachable from the server itself (use an SSH tunnel from elsewhere).
+      # Set PG_PUBLISH_ADDR=0.0.0.0 in .env to expose it on the network again.
+      - ${PG_PUBLISH_ADDR:-127.0.0.1}:5433:5432
     volumes:
       - postgres_data:/var/lib/postgresql/data
 

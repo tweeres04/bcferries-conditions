@@ -59,7 +59,7 @@ These changes are already in the codebase and just need to be committed/deployed
 | `Dockerfile` | Multi-stage build: deps → builder → runner (node:22-alpine) |
 | `.dockerignore` | Excludes `.git`, `.env*`, `node_modules`, `.next`, `docs/` |
 | `docker-compose.yml` | Added `app` service, named volumes for Postgres data and Next.js cache, removed Adminer |
-| `src/app/api/store_entries/route.ts` | Added optional API key auth (`Authorization: Bearer <key>`). If `CRON_API_KEY` env var is not set, the endpoint remains open (backwards compatible). |
+| `src/app/api/store_entries/route.ts` | API key auth (`Authorization: Bearer <key>`). Originally optional; it now refuses all requests in production when `CRON_API_KEY` is unset. |
 
 ## Migration steps
 
@@ -78,7 +78,7 @@ These changes are already in the codebase and just need to be committed/deployed
 
 ```bash
 # Dump from Neon
-pg_dump "postgresql://tweeres04:<password>@ep-twilight-hat-a5n5xwlz-pooler.us-east-2.aws.neon.tech/bcferries_status" \
+pg_dump "$NEON_DATABASE_URL" \
   --no-acl --no-owner -F c -f bcferries_backup.dump
 
 # Restore into Docker Postgres (running on port 5433 locally)
@@ -147,11 +147,16 @@ PGDATABASE=bcferries_status
 PGUSER=bcferries
 PGPASSWORD=<strong-password>
 
-# API key for cron endpoint
+# API key for cron endpoint (required: the endpoint refuses requests in production without it)
 CRON_API_KEY=<random-string>
 
-# Optional
+# Feedback and alert emails
 RESEND_API_KEY=<from-resend-dashboard>
+ALERT_EMAIL=<where scraper and restore-test alerts go>
+
+# Optional
+HEALTHCHECK_PING_URL=<e.g. a healthchecks.io check URL; alerts if scraping stops entirely>
+PG_PUBLISH_ADDR=<defaults to 127.0.0.1; set 0.0.0.0 to expose Postgres port 5433 on the network>
 NEXT_PUBLIC_STRIPE_DONATION_URL=<stripe-link>
 ```
 
@@ -161,10 +166,15 @@ Note: `PGHOST`, `PGPORT`, and `PGSSL` are hardcoded in `docker-compose.yml` (`db
 
 **Critical:** The historical data is irreplaceable. You can't go back and scrape last year's ferry conditions.
 
-- **Daily `pg_dump`** via cron
-- **Upload to Google Drive** (or any offsite storage)
-- **Retain at least 30 days** of backups
-- **Test restore** periodically to verify backups work
+- **Daily `pg_dump`** via cron (`cron/crontab`, 2am, kept 30 days in `BACKUP_PATH`)
+- **Copied to Google Drive** by the owner, outside this repo
+- **Weekly restore test** (`cron/restore-test.sh`, Sunday 3am): restores the newest dump into a scratch database, checks it is under 26 hours old and holds every live row up to its newest timestamp, then drops it. Failures email `ALERT_EMAIL`.
+- **Testing the Google Drive copy on a clean machine:** download a dump from Drive, then run `RESTORE_PGHOST=<clean server> PGHOST=<live db> ./cron/restore-test.sh <file>.dump`. The script never writes to the live database.
+
+## Monitoring
+
+- Every scrape checks each route for a page that failed to load, no sailings found (usually a bcferries.com redesign), unreadable sailing rows, or no capacity numbers. Problems email `ALERT_EMAIL` on the first failing run (at most 15 minutes after the change), again if the problem changes or lasts 6 hours, and once on recovery.
+- If the whole server or the cron container stops, no email can be sent from inside it. Set `HEALTHCHECK_PING_URL` to an outside heartbeat service, which alerts when pings stop.
 
 ## Rollback plan
 
