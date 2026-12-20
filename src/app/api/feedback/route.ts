@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { OWNER_EMAIL } from '@/lib/ownerEmail'
+import { buildFeedbackHtml } from '@/lib/feedbackEmail'
 
 type FeedbackRequest = {
 	message: string
@@ -35,15 +37,12 @@ export async function POST(request: NextRequest) {
 		const referer = request.headers.get('referer') || 'Unknown'
 		const timestamp = new Date().toISOString()
 
-		const emailHtml = `
-			<h2>New Feedback Submission</h2>
-			<p><strong>Message:</strong></p>
-			<p>${body.message.replace(/\n/g, '<br>')}</p>
-			<hr>
-			<p><strong>Submitted:</strong> ${timestamp}</p>
-			<p><strong>From:</strong> ${body.email || 'Anonymous'}</p>
-			<p><strong>Page:</strong> <a href="${referer}">${referer}</a></p>
-		`
+		const emailHtml = buildFeedbackHtml({
+			message: body.message,
+			email: body.email,
+			referer,
+			timestamp,
+		})
 
 		const emailText = `
 New Feedback Submission
@@ -59,7 +58,7 @@ Page: ${referer}
 
 		const emailData = {
 			from: 'Should I reserve feedback <onboarding@resend.dev>',
-			to: 'tweeres04@gmail.com',
+			to: OWNER_EMAIL,
 			subject: 'Should I reserve feedback',
 			html: emailHtml,
 			text: emailText,

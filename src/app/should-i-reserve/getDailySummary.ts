@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import { getDb } from '../getDb'
+import { bcToday } from '../bcToday'
 
 type Args = { dow: number; route: string }
 
@@ -9,8 +10,8 @@ export function getDailySummary({ dow, route }: Args) {
 	const sqlQuery = sql`WITH most_recent_weekday AS (
 	select days
 	from generate_series(
-		current_date - interval '1 day',
-		current_date - interval '1 day' - interval '1 week',
+		${bcToday} - interval '1 day',
+		${bcToday} - interval '1 day' - interval '1 week',
 		- interval '1 day'
 	) days
 	where extract(dow from days) = ${dow}
@@ -20,7 +21,7 @@ dates AS (
 	select date::date as date
 	from generate_series(
 		(select * from most_recent_weekday),
-		current_date - interval '1 week' * 12,
+		${bcToday} - interval '1 week' * 12,
 		-interval '1 week'
 	) as date
 ),
