@@ -1,6 +1,7 @@
 import { getRoutes } from './getRoutes'
 import { parseISO, getDay } from 'date-fns'
 import { getDb } from './getDb'
+import { bcToday } from './bcToday'
 import { entries } from '@/schema'
 import { sql } from 'drizzle-orm'
 import { Metadata } from 'next'
@@ -125,10 +126,10 @@ function getSailings(dow?: number, route?: string) {
 	// Date/dow filter
 	if (dow !== undefined) {
 		conditions.push(
-			sql`extract(dow from ${entries.date}) = ${dow} AND ${entries.date} >= current_date - interval '12 weeks'`
+			sql`extract(dow from ${entries.date}) = ${dow} AND ${entries.date} >= ${bcToday} - interval '12 weeks'`
 		)
 	} else {
-		conditions.push(sql`${entries.date} >= current_date - interval '1 week'`)
+		conditions.push(sql`${entries.date} >= ${bcToday} - interval '1 week'`)
 	}
 
 	// Route filter

@@ -118,7 +118,7 @@ import Chart from './Chart'
 - **Tool**: `scrape-it` is used for parsing HTML.
 - **Location**: Logic is primarily in `src/app/storeEntries.ts`.
 - **Scheduled Tasks**: The endpoint `/api/store_entries` is designed to be called by a cron job or external trigger to persist data.
-- **Routes Covered**: Currently scraping 'SWB-TSA' (Swartz Bay to Tsawwassen) and 'TSA-SWB' (Tsawwassen to Swartz Bay).
+- **Routes Covered**: `ROUTES` in `src/app/storeEntries.ts` (7 directions). Each route is scraped independently and every run is checked by `src/lib/scrapeHealth.ts`; problems email the owner via `src/lib/alerts.ts`.
 
 ### Database Schema Details
 
@@ -153,6 +153,17 @@ Required variables:
 - `PGPASSWORD`: Database password.
 - `PGPORT`: Database port (defaults to 5432).
 - `PGSSL`: Set to `false` to disable SSL (defaults to `true`).
+
+Production also uses:
+
+- `CRON_API_KEY`: Required. `/api/store_entries` refuses all requests in production without it.
+- `RESEND_API_KEY` and `ALERT_EMAIL`: Feedback emails and scraper / restore-test alerts.
+- `HEALTHCHECK_PING_URL`: Optional outside heartbeat, pinged after each scrape (`/fail` when unhealthy).
+- `PG_PUBLISH_ADDR`: Optional. Address Postgres port 5433 is published on (default `127.0.0.1`).
+
+### Dates in SQL
+
+Never use `current_date` in queries: the database session runs in UTC, so it rolls over at 4-5 pm Pacific. Use `bcToday` from `src/app/bcToday.ts`. Don't change the session time zone either: `timestamp` columns hold UTC.
 
 ---
 

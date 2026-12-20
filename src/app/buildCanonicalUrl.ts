@@ -1,5 +1,4 @@
-import { getDay } from 'date-fns'
-import { TZDate, tz } from '@date-fns/tz'
+import { TZDate } from '@date-fns/tz'
 import { getNextOccurrence } from './holidays'
 
 const DAY_NAMES = [
@@ -47,9 +46,10 @@ export function buildCanonicalUrl(params: CanonicalUrlParams): string {
 		// (e.g. upcoming holiday, summer vs winter schedule).
 		const todayStr = TZDate.tz('America/Vancouver').toISOString().slice(0, 10)
 		if (date < todayStr) {
-			const dow = getDay(new Date(date + 'T00:00:00'), {
-				in: tz('America/Vancouver'),
-			})
+			// A calendar date's weekday doesn't depend on any time zone. Parsing it
+			// as UTC midnight and reading the UTC weekday gives the same answer on
+			// every server (the app container runs in UTC).
+			const dow = new Date(date + 'T00:00:00Z').getUTCDay()
 			canonicalParams.set('day', DAY_NAMES[dow])
 		} else {
 			canonicalParams.set('date', date)
