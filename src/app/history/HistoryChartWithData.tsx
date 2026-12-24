@@ -25,5 +25,13 @@ export default async function HistoryChartWithData({
 		orderBy: entries.timestamp,
 	})
 
+	if (results.length === 0) {
+		return (
+			<div className="rounded-md border border-gray-200 bg-gray-50 p-6 text-center text-gray-600">
+				No data for this route on this date. Try an earlier date.
+			</div>
+		)
+	}
+
 	return <Chart entries={results} />
 }
