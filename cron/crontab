@@ -1,5 +1,6 @@
 # Scrape BC Ferries every 15 minutes
-*/15 * * * * curl -s -X POST -H "Authorization: Bearer $CRON_API_KEY" http://bcferries-conditions-analytics:3000/api/store_entries
+# Disabled 2026-12-24: BC Ferries started blocking the scraper
+# */15 * * * * curl -s -X POST -H "Authorization: Bearer $CRON_API_KEY" http://bcferries-conditions-analytics:3000/api/store_entries
 
 # Daily backup at 2am
 0 2 * * * pg_dump -h db -U $PGUSER -d $PGDATABASE -Fc > /backups/bcferries_$(date +\%Y\%m\%d).dump 2>&1
