@@ -1,6 +1,7 @@
 import { Poppins } from 'next/font/google'
 import Script from 'next/script'
 import { Metadata } from 'next'
+import DataPausedNotice from '@/components/DataPausedNotice'
 import Navigation from '@/components/Navigation'
 import MixpanelProvider from '@/components/MixpanelProvider'
 import './globals.css'
@@ -53,6 +54,7 @@ export default function RootLayout({
 				) : null}
 				<MixpanelProvider />
 				<Navigation />
+				<DataPausedNotice />
 				{children}
 				<script
 					async
