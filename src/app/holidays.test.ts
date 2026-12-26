@@ -60,6 +60,12 @@ describe('getHolidayForDate', () => {
 	it('returns Good Friday for April 3, 2026', () => {
 		expect(getHolidayForDate('2026-04-03')?.name).toBe('Good Friday')
 	})
+
+	it('switches from Christmas to New Year’s Day between long weekends', () => {
+		expect(getHolidayForDate('2026-12-29')?.name).toBe('Christmas Day')
+		expect(getHolidayForDate('2026-12-30')).toBeUndefined()
+		expect(getHolidayForDate('2026-12-31')?.name).toBe('New Year’s Day')
+	})
 })
 
 describe('getNextOccurrence', () => {
@@ -92,10 +98,13 @@ describe('getNextOccurrence', () => {
 		expect(getNextOccurrence('Made Up Holiday')).toBeUndefined()
 	})
 
+	it('moves on to next year once this year’s has passed', () => {
+		expect(getNextOccurrence('New Year’s Day')).toBe('2027-01-01')
+	})
+
 	it('returns undefined for a past holiday with no future entry', () => {
-		// New Year's Day 2026 is Jan 1 — in the past relative to Feb 11
-		// There is no 2027 entry, so should return undefined
-		expect(getNextOccurrence("New Year's Day")).toBeUndefined()
+		vi.setSystemTime(new Date('2040-06-01T12:00:00-07:00'))
+		expect(getNextOccurrence('New Year’s Day')).toBeUndefined()
 	})
 })
 

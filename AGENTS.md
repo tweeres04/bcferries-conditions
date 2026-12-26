@@ -165,6 +165,7 @@ Required variables:
 4.  **Tab Indentation**: Do not use spaces for indentation.
 5.  **Proactive Improvements**: If you see an opportunity to add a unit test or improve type safety, do so.
 6.  **Environment Variables**: Use `process.env.PGHOST`, `PGDATABASE`, etc. for DB connections. In local dev, these are often loaded via `.env.local` or `dotenvx`.
+7.  **Holiday List**: `src/app/holidays.ts` is a fixed list of BC holidays that runs through New Year's Day 2030. If today is in 2029 or later, tell the user it needs extending. Also update it if BC adds or moves a holiday. When it runs out, long weekends stop being flagged and holiday pages drop out of the sitemap.
 
 ---
 

@@ -63,6 +63,176 @@ export const holidays = [
 		name: 'Christmas Day',
 		observedDate: '2026-12-25',
 	},
+	{
+		date: '2027-01-01',
+		name: 'New Year’s Day',
+		observedDate: '2027-01-01',
+	},
+	{
+		date: '2027-02-15',
+		name: 'Family Day',
+		observedDate: '2027-02-15',
+	},
+	{
+		date: '2027-03-26',
+		name: 'Good Friday',
+		observedDate: '2027-03-26',
+	},
+	{
+		date: '2027-05-24',
+		name: 'Victoria Day',
+		observedDate: '2027-05-24',
+	},
+	{
+		date: '2027-07-01',
+		name: 'Canada Day',
+		observedDate: '2027-07-01',
+	},
+	{
+		date: '2027-08-02',
+		name: 'British Columbia Day',
+		observedDate: '2027-08-02',
+	},
+	{
+		date: '2027-09-06',
+		name: 'Labour Day',
+		observedDate: '2027-09-06',
+	},
+	{
+		date: '2027-09-30',
+		name: 'National Day for Truth and Reconciliation',
+		observedDate: '2027-09-30',
+	},
+	{
+		date: '2027-10-11',
+		name: 'Thanksgiving',
+		observedDate: '2027-10-11',
+	},
+	{
+		date: '2027-11-11',
+		name: 'Remembrance Day',
+		observedDate: '2027-11-11',
+	},
+	{
+		date: '2027-12-25',
+		name: 'Christmas Day',
+		observedDate: '2027-12-25',
+	},
+	{
+		date: '2028-01-01',
+		name: 'New Year’s Day',
+		observedDate: '2028-01-01',
+	},
+	{
+		date: '2028-02-21',
+		name: 'Family Day',
+		observedDate: '2028-02-21',
+	},
+	{
+		date: '2028-04-14',
+		name: 'Good Friday',
+		observedDate: '2028-04-14',
+	},
+	{
+		date: '2028-05-22',
+		name: 'Victoria Day',
+		observedDate: '2028-05-22',
+	},
+	{
+		date: '2028-07-01',
+		name: 'Canada Day',
+		observedDate: '2028-07-01',
+	},
+	{
+		date: '2028-08-07',
+		name: 'British Columbia Day',
+		observedDate: '2028-08-07',
+	},
+	{
+		date: '2028-09-04',
+		name: 'Labour Day',
+		observedDate: '2028-09-04',
+	},
+	{
+		date: '2028-09-30',
+		name: 'National Day for Truth and Reconciliation',
+		observedDate: '2028-09-30',
+	},
+	{
+		date: '2028-10-09',
+		name: 'Thanksgiving',
+		observedDate: '2028-10-09',
+	},
+	{
+		date: '2028-11-11',
+		name: 'Remembrance Day',
+		observedDate: '2028-11-11',
+	},
+	{
+		date: '2028-12-25',
+		name: 'Christmas Day',
+		observedDate: '2028-12-25',
+	},
+	{
+		date: '2029-01-01',
+		name: 'New Year’s Day',
+		observedDate: '2029-01-01',
+	},
+	{
+		date: '2029-02-19',
+		name: 'Family Day',
+		observedDate: '2029-02-19',
+	},
+	{
+		date: '2029-03-30',
+		name: 'Good Friday',
+		observedDate: '2029-03-30',
+	},
+	{
+		date: '2029-05-21',
+		name: 'Victoria Day',
+		observedDate: '2029-05-21',
+	},
+	{
+		date: '2029-07-01',
+		name: 'Canada Day',
+		observedDate: '2029-07-01',
+	},
+	{
+		date: '2029-08-06',
+		name: 'British Columbia Day',
+		observedDate: '2029-08-06',
+	},
+	{
+		date: '2029-09-03',
+		name: 'Labour Day',
+		observedDate: '2029-09-03',
+	},
+	{
+		date: '2029-09-30',
+		name: 'National Day for Truth and Reconciliation',
+		observedDate: '2029-09-30',
+	},
+	{
+		date: '2029-10-08',
+		name: 'Thanksgiving',
+		observedDate: '2029-10-08',
+	},
+	{
+		date: '2029-11-11',
+		name: 'Remembrance Day',
+		observedDate: '2029-11-11',
+	},
+	{
+		date: '2029-12-25',
+		name: 'Christmas Day',
+		observedDate: '2029-12-25',
+	},
+	{
+		date: '2030-01-01',
+		name: 'New Year’s Day',
+		observedDate: '2030-01-01',
+	},
 ]
 
 const ranges = {
