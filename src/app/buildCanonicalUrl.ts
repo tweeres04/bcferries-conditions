@@ -1,5 +1,5 @@
-import { getDay } from 'date-fns'
-import { TZDate, tz } from '@date-fns/tz'
+import { TZDate } from '@date-fns/tz'
+import { getDayOfWeek } from './calendarDate'
 import { getNextOccurrence } from './holidays'
 
 const DAY_NAMES = [
@@ -47,10 +47,7 @@ export function buildCanonicalUrl(params: CanonicalUrlParams): string {
 		// (e.g. upcoming holiday, summer vs winter schedule).
 		const todayStr = TZDate.tz('America/Vancouver').toISOString().slice(0, 10)
 		if (date < todayStr) {
-			const dow = getDay(new Date(date + 'T00:00:00'), {
-				in: tz('America/Vancouver'),
-			})
-			canonicalParams.set('day', DAY_NAMES[dow])
+			canonicalParams.set('day', DAY_NAMES[getDayOfWeek(date)])
 		} else {
 			canonicalParams.set('date', date)
 		}

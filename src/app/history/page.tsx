@@ -1,10 +1,11 @@
 import { Metadata } from 'next'
 import { entries } from '@/schema'
-import { formatISO, getDay } from 'date-fns'
-import { TZDate, tz } from '@date-fns/tz'
+import { formatISO } from 'date-fns'
+import { TZDate } from '@date-fns/tz'
 import { Suspense } from 'react'
 import Link from 'next/link'
 
+import { getDayOfWeek } from '../calendarDate'
 import { getDb } from '../getDb'
 import SelectDate from '../SelectDate'
 import SelectRoute from '../SelectRoute'
@@ -65,8 +66,6 @@ export default async function History({ searchParams }: Props) {
 	const [dates, routes] = await Promise.all([datesPromise, routesPromise])
 
 	const routeInfo = getRouteByCode(route)
-	const parsedDate = new Date(date + 'T00:00:00')
-	const dow = getDay(parsedDate, { in: tz('America/Vancouver') })
 	const dayNames = [
 		'sunday',
 		'monday',
@@ -76,7 +75,7 @@ export default async function History({ searchParams }: Props) {
 		'friday',
 		'saturday',
 	]
-	const dayName = dayNames[dow]
+	const dayName = dayNames[getDayOfWeek(date)]
 
 	const breadcrumbSchema = {
 		'@context': 'https://schema.org',

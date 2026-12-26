@@ -13,6 +13,7 @@ import {
 	getDay,
 	parseISO,
 } from 'date-fns'
+import { formatCalendarDate, getDayOfWeek } from '../calendarDate'
 import { getHolidayForDate } from '../holidays'
 import { TZDate, tz } from '@date-fns/tz'
 import { selectValue } from '../selectValue'
@@ -203,12 +204,12 @@ export default function ShouldIReserveForm({
 										{holiday ? (
 											<li>
 												<label>
-													{format(date, 'E MMM d, yyyy')} is on a long weekend
+													{formatCalendarDate(date)} is on a long weekend
 												</label>
 												<ul>
 													<li>
 														{holiday.name} on{' '}
-														{format(holiday.observedDate, 'E MMM d, yyyy')}
+														{formatCalendarDate(holiday.observedDate)}
 													</li>
 													<li>
 														The ferries are typically much busier on long
@@ -270,7 +271,7 @@ export default function ShouldIReserveForm({
 																	target="_blank"
 																	className="content-link"
 																>
-																	{format(de.date, 'E MMM d, yyyy')}
+																	{formatCalendarDate(de.date)}
 																</a>{' '}
 																-{' '}
 																{de.full ? (
@@ -281,14 +282,11 @@ export default function ShouldIReserveForm({
 																{holiday ? (
 																	<span
 																		className="text-sm bg-blue-100 px-2 py-1 rounded-sm whitespace-nowrap"
-																		title={`${holiday.name} on ${format(
+																		title={`${holiday.name} on ${formatCalendarDate(
 																			holiday.observedDate,
-																			'E MMM d, yyyy',
 																		)}`}
 																	>
-																		{getDay(de.date, {
-																			in: tz('America/Vancouver'),
-																		}) === 3
+																		{getDayOfWeek(de.date) === 3
 																			? 'Holiday'
 																			: 'Long weekend'}
 																	</span>
