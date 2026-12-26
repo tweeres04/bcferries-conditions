@@ -117,6 +117,7 @@ import Chart from './Chart'
 - **Source**: Current conditions are scraped from the BC Ferries website.
 - **Tool**: `scrape-it` is used for parsing HTML.
 - **Location**: Logic is primarily in `src/app/storeEntries.ts`.
+- **Requests**: The scraper identifies itself by name and site address in its `User-Agent`. BC Ferries redirects requests that use the HTTP library's default name (seen December 2026). Don't disguise it as a browser.
 - **Scheduled Tasks**: The endpoint `/api/store_entries` is designed to be called by a cron job or external trigger to persist data.
 - **Routes Covered**: Currently scraping 'SWB-TSA' (Swartz Bay to Tsawwassen) and 'TSA-SWB' (Tsawwassen to Swartz Bay).
 

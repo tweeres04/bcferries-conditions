@@ -5,6 +5,11 @@ import * as schema from '@/schema'
 import { getDb } from './getDb'
 import { TZDate } from '@date-fns/tz'
 
+// BC Ferries redirects requests that use the HTTP library's default name, so say
+// who we are and where to reach us
+const USER_AGENT =
+	'Mozilla/5.0 (compatible; BCFerriesConditionsAnalytics; +https://bcferries-conditions.tweeres.ca)'
+
 type ConditionsResult = {
 	time: string | null
 	route: string
@@ -36,6 +41,59 @@ function emptyStringsToNull(record: ConditionsResult) {
 	return newRecord
 }
 
+async function scrapeRoute(route: string) {
+	const { data } = await scrapeIt<{ entries: ConditionsResult[] }>(
+		{
+			url: `https://www.bcferries.com/current-conditions/${route}`,
+			headers: { 'User-Agent': USER_AGENT },
+			// A redirect means we're blocked or queued, so don't follow it and
+			// mistake the page it lands on for a route with no sailings
+			maxRedirects: 0,
+		},
+		{
+			entries: {
+				listItem: 'tr.mobile-friendly-row',
+				data: {
+					route: {
+						convert: () => route,
+					},
+					time: '.mobile-paragraph .text-lowercase',
+					vessel: '.mobile-paragraph a.sailing-ferry-name',
+					overallPercent: {
+						selector: '.cc-vessel-percent-full',
+						convert: processPercent,
+					},
+					vehiclePercent: {
+						selector: '.vehicle-info-link .pcnt:nth-of-type(2)',
+						convert: processPercent,
+					},
+					truckPercent: {
+						selector: '.vehicle-info-link .pcnt:nth-of-type(4)',
+						convert: processPercent,
+					},
+					fullMessage: {
+						selector: '.percentage-full .font-size-22',
+					},
+					eta: {
+						selector: '.cc-message-updates',
+						convert: (m: string) =>
+							m.includes('ETA') ? m.replace(/ETA\n +:\n +/, '') : '',
+					},
+					departure: {
+						selector: '.mobile-paragraph .font-italic',
+						convert: (d) => d.replace(/Departed\s\n\s+/, ''),
+					},
+					isTomorrow: {
+						selector: '.next-day-sailing',
+						convert: (t: string) => (t.includes('Tomorrow') ? true : false),
+					},
+				},
+			},
+		}
+	)
+	return data.entries
+}
+
 export async function getConditions() {
 	'use server'
 
@@ -49,57 +107,21 @@ export async function getConditions() {
 		'DUK-TSA',
 	]
 
-	const data = await Promise.all(
-		routes.flatMap((route) =>
-			scrapeIt<{ entries: ConditionsResult[] }>(
-				`https://www.bcferries.com/current-conditions/${route}`,
-				{
-					entries: {
-						listItem: 'tr.mobile-friendly-row',
-						data: {
-							route: {
-								convert: () => route,
-							},
-							time: '.mobile-paragraph .text-lowercase',
-							vessel: '.mobile-paragraph a.sailing-ferry-name',
-							overallPercent: {
-								selector: '.cc-vessel-percent-full',
-								convert: processPercent,
-							},
-							vehiclePercent: {
-								selector: '.vehicle-info-link .pcnt:nth-of-type(2)',
-								convert: processPercent,
-							},
-							truckPercent: {
-								selector: '.vehicle-info-link .pcnt:nth-of-type(4)',
-								convert: processPercent,
-							},
-							fullMessage: {
-								selector: '.percentage-full .font-size-22',
-							},
-							eta: {
-								selector: '.cc-message-updates',
-								convert: (m: string) =>
-									m.includes('ETA') ? m.replace(/ETA\n +:\n +/, '') : '',
-							},
-							departure: {
-								selector: '.mobile-paragraph .font-italic',
-								convert: (d) => d.replace(/Departed\s\n\s+/, ''),
-							},
-							isTomorrow: {
-								selector: '.next-day-sailing',
-								convert: (t: string) => (t.includes('Tomorrow') ? true : false),
-							},
-						},
-					},
-				}
-			).then(({ data }) => data.entries)
-		)
-	)
+	const data: ConditionsResult[] = []
+	const results = await Promise.allSettled(routes.map(scrapeRoute))
+	results.forEach((result, i) => {
+		if (result.status === 'fulfilled') {
+			data.push(...result.value)
+		} else {
+			console.error(`Couldn't scrape ${routes[i]}: ${result.reason}`)
+		}
+	})
 
-	let data_ = data.flatMap((d) => d).map(emptyStringsToNull)
+	if (data.length === 0) {
+		throw new Error('No sailings found on any route')
+	}
 
-	return data_
+	return data.map(emptyStringsToNull)
 }
 
 export async function storeEntries() {
