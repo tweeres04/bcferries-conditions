@@ -21,7 +21,7 @@ SELECT
 	date."date" date, -- date-fns interprets this properly as local time
 	(
 		select
-			timestamp at time zone 'Z' at time zone 'America/Vancouver' -- these are moments in time and we need to tell js/node that it's local time
+			min(timestamp) at time zone 'Z' at time zone 'America/Vancouver' -- these are moments in time and we need to tell js/node that it's local time
 		from
 			entries
 		where
@@ -29,9 +29,7 @@ SELECT
 			and route = ${route}
 			and time = ${sailing}
 			and "full"
-		limit
-			1
-	) as full,
+	) as full, -- when it first filled up
 	exists (
 		select
 			1
