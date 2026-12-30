@@ -237,8 +237,10 @@ export default function ShouldIReserveForm({
 															<>
 																Filled at {format(dowEntries[0].full, 'h:mm a')}
 															</>
-														) : (
+														) : dowEntries[0].tracked ? (
 															<>Didn&apos;t fill up</>
+														) : (
+															<>No data</>
 														)}
 													</li>
 												</ul>
@@ -276,8 +278,10 @@ export default function ShouldIReserveForm({
 																-{' '}
 																{de.full ? (
 																	<>Full at {format(de.full, 'h:mm a')}</>
-																) : (
+																) : de.tracked ? (
 																	<>Didn&apos;t fill up</>
+																) : (
+																	<>No data</>
 																)}{' '}
 																{holiday ? (
 																	<span
