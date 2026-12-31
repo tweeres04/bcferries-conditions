@@ -131,7 +131,7 @@ The `entries` table (`src/schema.ts`) includes:
 - `vessel`: Name of the ferry.
 - `overallPercent`: Percentage of total capacity available.
 - `vehiclePercent`: Percentage of vehicle deck space available.
-- `full`: Boolean indicating if the sailing is sold out.
+- `full`: Boolean indicating if the sailing is sold out. BC Ferries sometimes gets this wrong for a single reading, so leave those out with `isFalseFull` from `src/app/falseFull.ts`.
 - `timestamp`: Record creation time.
 
 ### Historical Analysis

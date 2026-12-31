@@ -1,15 +1,13 @@
+import Link from 'next/link'
 import SelectDate from '../SelectDate'
 import SelectSailing from './SelectSailing'
 import SelectRoute from '../SelectRoute'
-import { formatTime } from '../formatTime'
 import { isRouteCollectingData } from './routeMapping'
 import {
 	formatISO,
 	eachDayOfInterval,
 	addMonths,
 	format,
-	previousDay,
-	Day,
 	getDay,
 	parseISO,
 } from 'date-fns'
@@ -20,7 +18,9 @@ import { selectValue } from '../selectValue'
 import { ReactNode, Suspense } from 'react'
 import DailySummaryTable from './DailySummaryTable'
 import DailySummaryTableSkeleton from './DailySummaryTableSkeleton'
+import SailingGraphWithData from './SailingGraphWithData'
 import TrackReserveView from '@/components/TrackReserveView'
+import { Skeleton } from '@/components/ui/skeleton'
 
 const dowNames = [
 	'sunday',
@@ -68,6 +68,15 @@ export default function ShouldIReserveForm({
 			? getDay(parsedDate, { in: tz('America/Vancouver') })
 			: undefined)
 	const holiday = date ? getHolidayForDate(date) : undefined
+
+	const isToday =
+		date ===
+		formatISO(TZDate.tz('America/Vancouver'), { representation: 'date' })
+
+	// Weeks without data have nothing to draw
+	const graphDates = dowEntries
+		?.filter((de) => de.full || de.tracked)
+		.map((de) => de.date.slice(0, 10))
 
 	// Value-moment tracking. These two states mirror the two payoffs the UI
 	// renders below and are mutually exclusive (the daily summary table only
@@ -151,6 +160,14 @@ export default function ShouldIReserveForm({
 								selectDate={selectValue(baseUrl, 'date')}
 								defaultValue={date}
 							/>
+							{isToday && route ? (
+								<Link
+									href={`/history?${new URLSearchParams({ route, date })}`}
+									className="content-link text-sm not-prose"
+								>
+									See how all of today&apos;s sailings are filling up →
+								</Link>
+							) : null}
 						</li>
 
 						<li>
@@ -220,36 +237,21 @@ export default function ShouldIReserveForm({
 										) : null}
 										<li>
 											<label>
-												Last{' '}
-												{format(
-													previousDay(
-														TZDate.tz('America/Vancouver'),
-														dow as Day,
-													),
-													'EEEE',
-												)}{' '}
-												the {formatTime(sailing)} ferry:
-											</label>
-											{dowEntries ? (
-												<ul>
-													<li>
-														{dowEntries[0].full ? (
-															<>
-																Filled at {format(dowEntries[0].full, 'h:mm a')}
-															</>
-														) : dowEntries[0].tracked ? (
-															<>Didn&apos;t fill up</>
-														) : (
-															<>No data</>
-														)}
-													</li>
-												</ul>
-											) : null}
-										</li>
-										<li>
-											<label>
 												Here&apos;s what happened in the last six weeks:
 											</label>
+											{graphDates?.length ? (
+												<Suspense
+													key={`${route}-${sailing}-${graphDates[0]}`}
+													fallback={<Skeleton className="h-60 my-4" />}
+												>
+													<SailingGraphWithData
+														route={route}
+														sailing={sailing}
+														dates={graphDates}
+														today={isToday ? date : undefined}
+													/>
+												</Suspense>
+											) : null}
 											{dowEntries ? (
 												<ul>
 													{dowEntries.map((de) => {

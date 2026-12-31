@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm'
+import { isFalseFull } from '../falseFull'
 import { getDb } from '../getDb'
 import { todayInBc } from '../todayInBc'
 
@@ -25,19 +26,27 @@ dates AS (
 		-interval '1 week'
 	) as date
 ),
-daily_status AS (
+readings AS (
 	SELECT
-		e.date,
-		e.time,
-		bool_or(e.full) as was_full
+		entries.date,
+		entries.time,
+		entries.full and not ${isFalseFull} as is_full
 	FROM
 		dates d
 	JOIN
-		entries e ON e.date = d.date
+		entries ON entries.date = d.date
 	WHERE
-		e.route = ${route}
+		entries.route = ${route}
+),
+daily_status AS (
+	SELECT
+		date,
+		time,
+		bool_or(is_full) as was_full
+	FROM
+		readings
 	GROUP BY
-		e.date, e.time
+		date, time
 )
 SELECT
 	ds.time,
@@ -50,5 +59,7 @@ GROUP BY
 ORDER BY
 	ds.time`
 
-	return db.execute<{ time: string; total: string; full_count: string }>(sqlQuery)
+	return db.execute<{ time: string; total: string; full_count: string }>(
+		sqlQuery,
+	)
 }
