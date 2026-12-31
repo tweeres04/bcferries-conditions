@@ -37,7 +37,7 @@ export function getStartMinute(sailingMinute: number, lines: Reading[][]) {
 export function getTicks(startMinute: number, sailingMinute: number) {
 	const step = Math.ceil((sailingMinute - startMinute) / 60 / 5) * 60
 	const ticks = []
-	for (let m = startMinute; m <= sailingMinute - step / 2; m += step) {
+	for (let m = startMinute; m < sailingMinute - step / 2; m += step) {
 		ticks.push(m)
 	}
 	return [...ticks, sailingMinute]

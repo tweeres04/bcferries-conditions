@@ -66,6 +66,13 @@ describe('getTicks', () => {
 	})
 
 	it('spreads out over a long day', () => {
+		expect(ticks('06:00', '15:00')).toEqual([
+			'6:00 AM',
+			'8:00 AM',
+			'10:00 AM',
+			'12:00 PM',
+			'3:00 PM',
+		])
 		expect(ticks('00:00', '15:15').length).toBeLessThanOrEqual(6)
 	})
 })
