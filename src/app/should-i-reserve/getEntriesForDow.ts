@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm'
+import { isFalseFull } from '../falseFull'
 import { getDb } from '../getDb'
 import { todayInBc } from '../todayInBc'
 
@@ -24,12 +25,19 @@ SELECT
 		select
 			min(timestamp) at time zone 'Z' at time zone 'America/Vancouver' -- these are moments in time and we need to tell js/node that it's local time
 		from
-			entries
+			(
+				select
+					timestamp,
+					"full" and not ${isFalseFull} as is_full
+				from
+					entries
+				where
+					date = date.date
+					and route = ${route}
+					and time = ${sailing}
+			) readings
 		where
-			date = date.date
-			and route = ${route}
-			and time = ${sailing}
-			and "full"
+			is_full
 	) as full, -- when it first filled up
 	exists (
 		select

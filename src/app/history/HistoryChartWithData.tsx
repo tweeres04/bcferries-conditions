@@ -1,5 +1,6 @@
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, getTableColumns, inArray } from 'drizzle-orm'
 import { entries } from '@/schema'
+import { isFalseFull } from '../falseFull'
 import { getDb } from '../getDb'
 import Chart from '../Chart'
 
@@ -16,14 +17,18 @@ export default async function HistoryChartWithData({
 }: Props) {
 	const db = getDb()
 
-	const results = await db.query.entries.findMany({
-		where: and(
-			eq(entries.date, date),
-			eq(entries.route, route),
-			sailings ? inArray(entries.time, sailings) : undefined,
-		),
-		orderBy: entries.timestamp,
-	})
+	const readings = await db
+		.select({ ...getTableColumns(entries), isFalseFull })
+		.from(entries)
+		.where(
+			and(
+				eq(entries.date, date),
+				eq(entries.route, route),
+				sailings ? inArray(entries.time, sailings) : undefined,
+			),
+		)
+		.orderBy(entries.timestamp)
+	const results = readings.filter((r) => !r.isFalseFull)
 
 	if (results.length === 0) {
 		return (
