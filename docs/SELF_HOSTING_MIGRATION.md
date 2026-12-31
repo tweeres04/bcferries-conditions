@@ -142,6 +142,10 @@ curl -X POST -H "Authorization: Bearer <CRON_API_KEY>" http://localhost:3000/api
 Create a `.env` file in the project root on the server (never commit this):
 
 ```env
+# Where backup problems get emailed. It has to be the Resend account's address,
+# because that's the only one Resend sends to without a verified domain.
+ALERT_EMAIL=<your-email>
+
 # Postgres
 PGDATABASE=bcferries_status
 PGUSER=bcferries
@@ -161,10 +165,22 @@ Note: `PGHOST`, `PGPORT`, and `PGSSL` are hardcoded in `docker-compose.yml` (`db
 
 **Critical:** The historical data is irreplaceable. You can't go back and scrape last year's ferry conditions.
 
-- **Daily `pg_dump`** via cron
-- **Upload to Google Drive** (or any offsite storage)
-- **Retain at least 30 days** of backups
-- **Test restore** periodically to verify backups work
+- **Daily `pg_dump`** at 2am, kept for 30 days (`cron/crontab`)
+- **Copied to Google Drive**, outside this repo
+- **Weekly restore test** on Sundays at 3am (`cron/restore-test.sh`). It restores the newest backup into a temporary database, compares it with the live one, and emails `ALERT_EMAIL` if they don't match.
+
+To run the test by hand:
+
+```bash
+docker compose exec cron restore-test.sh
+```
+
+To test a copy from Google Drive:
+
+```bash
+docker compose cp <file>.dump cron:/tmp/copy.dump
+docker compose exec cron restore-test.sh /tmp/copy.dump
+```
 
 ## Rollback plan
 
