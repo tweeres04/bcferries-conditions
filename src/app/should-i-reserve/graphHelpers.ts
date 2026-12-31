@@ -23,13 +23,22 @@ export function formatMinute(minute: number) {
 
 /**
  * Most sailings barely change until a few hours before departure, so start four
- * hours before, or an hour before the first one filled if that's earlier.
+ * hours before, or an hour before the first one filled if that's earlier. If
+ * it's still early today, start sooner so that today's line shows up.
  */
-export function getStartMinute(sailingMinute: number, lines: Reading[][]) {
+export function getStartMinute(
+	sailingMinute: number,
+	lines: Reading[][],
+	today: Reading[] = [],
+) {
 	const fills = lines.flatMap(
 		(readings) => readings.find((r) => r.percent === 0)?.minute ?? [],
 	)
-	const start = Math.min(sailingMinute - 4 * 60, ...fills.map((f) => f - 60))
+	const latestToday = today.slice(-1).map((r) => r.minute)
+	const start = Math.min(
+		sailingMinute - 4 * 60,
+		...[...fills, ...latestToday].map((m) => m - 60),
+	)
 	return Math.max(0, Math.floor(start / 60) * 60)
 }
 
@@ -41,4 +50,33 @@ export function getTicks(startMinute: number, sailingMinute: number) {
 		ticks.push(m)
 	}
 	return [...ticks, sailingMinute]
+}
+
+/** Says how full today's sailing is, and how past weeks compared at that time of day */
+export function describeToday(
+	today: Reading[],
+	pastLines: Reading[][],
+	dayName: string,
+) {
+	const latest = today[today.length - 1]
+	if (!latest) return 'No readings for today yet.'
+
+	const time = formatMinute(latest.minute)
+	const now =
+		latest.percent === 0
+			? `Today: full as of ${time}.`
+			: `Today: ${latest.percent}% left at ${time}.`
+
+	const past = pastLines.flatMap(
+		(readings) =>
+			readings.filter((r) => r.minute <= latest.minute).pop()?.percent ?? [],
+	)
+	if (past.length === 0) return now
+
+	const min = Math.min(...past)
+	const max = Math.max(...past)
+	if (max === 0) return `${now} Past ${dayName} were full by then.`
+
+	const range = min === max ? `${min}%` : `${min}–${max}%`
+	return `${now} Past ${dayName} had ${range} left by then.`
 }
