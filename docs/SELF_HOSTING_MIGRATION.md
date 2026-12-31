@@ -59,7 +59,7 @@ These changes are already in the codebase and just need to be committed/deployed
 | `Dockerfile` | Multi-stage build: deps → builder → runner (node:22-alpine) |
 | `.dockerignore` | Excludes `.git`, `.env*`, `node_modules`, `.next`, `docs/` |
 | `docker-compose.yml` | Added `app` service, named volumes for Postgres data and Next.js cache, removed Adminer |
-| `src/app/api/store_entries/route.ts` | Added optional API key auth (`Authorization: Bearer <key>`). If `CRON_API_KEY` env var is not set, the endpoint remains open (backwards compatible). |
+| `src/app/api/store_entries/route.ts` | Added API key auth (`Authorization: Bearer <key>`). The key was optional at first. Now production refuses every request if `CRON_API_KEY` isn't set. |
 
 ## Migration steps
 
@@ -78,7 +78,7 @@ These changes are already in the codebase and just need to be committed/deployed
 
 ```bash
 # Dump from Neon
-pg_dump "postgresql://tweeres04:<password>@ep-twilight-hat-a5n5xwlz-pooler.us-east-2.aws.neon.tech/bcferries_status" \
+pg_dump "$NEON_DATABASE_URL" \
   --no-acl --no-owner -F c -f bcferries_backup.dump
 
 # Restore into Docker Postgres (running on port 5433 locally)
@@ -147,12 +147,13 @@ PGDATABASE=bcferries_status
 PGUSER=bcferries
 PGPASSWORD=<strong-password>
 
-# API key for cron endpoint
+# API key for cron endpoint (required)
 CRON_API_KEY=<random-string>
 
 # Optional
 RESEND_API_KEY=<from-resend-dashboard>
 NEXT_PUBLIC_STRIPE_DONATION_URL=<stripe-link>
+PG_PUBLISH_ADDR=<0.0.0.0 to let other machines connect to Postgres, default 127.0.0.1>
 ```
 
 Note: `PGHOST`, `PGPORT`, and `PGSSL` are hardcoded in `docker-compose.yml` (`db`, `5432`, `false`) so they don't need to be in `.env`.
