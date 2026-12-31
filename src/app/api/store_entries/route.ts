@@ -1,5 +1,6 @@
-import { storeEntries } from '@/app/storeEntries'
 import { NextRequest, NextResponse } from 'next/server'
+import { storeEntries } from '@/app/storeEntries'
+import { alertOnProblems, type ScrapeProblems } from '@/lib/scrapeAlerts'
 
 export async function POST(request: NextRequest) {
 	const apiKey = process.env.CRON_API_KEY
@@ -10,10 +11,18 @@ export async function POST(request: NextRequest) {
 		}
 	}
 
+	let problems: ScrapeProblems
 	try {
-		await storeEntries()
+		problems = await storeEntries()
 	} catch (err) {
-		return new NextResponse(String(err), { status: 500 })
+		problems = { 'Saving readings': String(err) }
+	}
+
+	await alertOnProblems(problems)
+
+	if (Object.keys(problems).length > 0) {
+		console.error('Scrape problems:', problems)
+		return NextResponse.json({ problems }, { status: 500 })
 	}
 
 	return new NextResponse(null, { status: 204 })

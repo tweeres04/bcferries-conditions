@@ -119,6 +119,7 @@ import Chart from './Chart'
 - **Location**: Logic is primarily in `src/app/storeEntries.ts`.
 - **Requests**: The scraper identifies itself by name and site address in its `User-Agent`. BC Ferries redirects requests that use the HTTP library's default name (seen December 2026). Don't disguise it as a browser.
 - **Scheduled Tasks**: The endpoint `/api/store_entries` is designed to be called by a cron job or external trigger to persist data.
+- **Alerts**: `getConditions` returns what went wrong for each route, and `src/lib/scrapeAlerts.ts` emails the owner once something has failed for an hour. A route without any percentages is normal once its last sailings have left or been cancelled.
 - **Routes Covered**: Currently scraping 'SWB-TSA' (Swartz Bay to Tsawwassen) and 'TSA-SWB' (Tsawwassen to Swartz Bay).
 
 ### Database Schema Details

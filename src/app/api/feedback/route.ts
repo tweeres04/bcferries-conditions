@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { Resend } from 'resend'
+import { OWNER_EMAIL } from '@/lib/ownerEmail'
 
 type FeedbackRequest = {
 	message: string
@@ -59,7 +60,7 @@ Page: ${referer}
 
 		const emailData = {
 			from: 'Should I reserve feedback <onboarding@resend.dev>',
-			to: 'tweeres04@gmail.com',
+			to: OWNER_EMAIL,
 			subject: 'Should I reserve feedback',
 			html: emailHtml,
 			text: emailText,

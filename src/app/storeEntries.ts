@@ -4,6 +4,7 @@ import { addDays, formatISO } from 'date-fns'
 import * as schema from '@/schema'
 import { getDb } from './getDb'
 import { TZDate } from '@date-fns/tz'
+import { type ScrapeProblems } from '@/lib/scrapeAlerts'
 
 // BC Ferries redirects requests that use the HTTP library's default name, so say
 // who we are and where to reach us
@@ -49,6 +50,8 @@ async function scrapeRoute(route: string) {
 			// A redirect means we're blocked or queued, so don't follow it and
 			// mistake the page it lands on for a route with no sailings
 			maxRedirects: 0,
+			// Without this, a request that hangs never fails, so we'd never hear about it
+			timeout: 30_000,
 		},
 		{
 			entries: {
@@ -107,25 +110,35 @@ export async function getConditions() {
 		'DUK-TSA',
 	]
 
-	const data: ConditionsResult[] = []
+	const entries: ConditionsResult[] = []
+	const problems: ScrapeProblems = {}
 	const results = await Promise.allSettled(routes.map(scrapeRoute))
 	results.forEach((result, i) => {
-		if (result.status === 'fulfilled') {
-			data.push(...result.value)
+		if (result.status === 'rejected') {
+			problems[routes[i]] = String(result.reason)
+		} else if (result.value.length === 0) {
+			problems[routes[i]] = 'The page loaded, but it had no sailings'
 		} else {
-			console.error(`Couldn't scrape ${routes[i]}: ${result.reason}`)
+			entries.push(...result.value.map(emptyStringsToNull))
 		}
 	})
 
-	if (data.length === 0) {
-		throw new Error('No sailings found on any route')
+	// Sailings have no percentage once they've left or been cancelled, so one
+	// route without any is normal in the evening. All of them at once isn't.
+	const stillToLeave = entries.filter((e) => !e.departure)
+	if (
+		stillToLeave.length > 0 &&
+		stillToLeave.every((e) => e.overallPercent === null)
+	) {
+		problems['Space left'] = 'No sailing on any route has a percentage'
 	}
 
-	return data.map(emptyStringsToNull)
+	return { entries, problems }
 }
 
+/** Saves the current conditions, and returns anything that went wrong on the way */
 export async function storeEntries() {
-	const entries = await getConditions()
+	const { entries, problems } = await getConditions()
 	const db = getDb()
 
 	await Promise.all(
@@ -149,4 +162,6 @@ export async function storeEntries() {
 			})
 		})
 	)
+
+	return problems
 }
