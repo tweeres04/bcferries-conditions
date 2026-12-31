@@ -160,7 +160,7 @@ Required variables:
 ## 🤖 Instructions for Agents
 
 1.  **Context Awareness**: Always check `src/schema.ts` before modifying database queries.
-2.  **Timezone Sensitivity**: All ferry-related times are in `America/Vancouver`. Use `TZDate.tz('America/Vancouver')` for calculations. For the weekday or display of a `YYYY-MM-DD` date, use the helpers in `src/app/calendarDate.ts`. `new Date(date)` gives the day before.
+2.  **Timezone Sensitivity**: All ferry-related times are in `America/Vancouver`. Use `TZDate.tz('America/Vancouver')` for calculations. For the weekday or display of a `YYYY-MM-DD` date, use the helpers in `src/app/calendarDate.ts`. `new Date(date)` gives the day before. In SQL, use `todayInBc` from `src/app/todayInBc.ts` instead of `current_date`, which is UTC and turns over at 5 PM in BC.
 3.  **No Semicolons**: Ensure you do not add semicolons to the end of lines.
 4.  **Tab Indentation**: Do not use spaces for indentation.
 5.  **Proactive Improvements**: If you see an opportunity to add a unit test or improve type safety, do so.
