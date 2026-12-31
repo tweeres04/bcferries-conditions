@@ -23,6 +23,7 @@ services:
       - .env
     environment:
       - TZ=America/Vancouver
+      - ALERT_EMAIL=${ALERT_EMAIL:?Set ALERT_EMAIL in .env to get emails about backup problems}
     volumes:
       - ${BACKUP_PATH}:/backups
     depends_on:
