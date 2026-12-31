@@ -41,7 +41,9 @@ SELECT
 			date = date.date
 			and route = ${route}
 			and time = ${sailing}
-	) as tracked -- distinguishes "no data yet" from "tracked but never full"
+			and overall_percent is not null
+			and timestamp at time zone 'Z' at time zone 'America/Vancouver' >= date.date + ${sailing}::time - interval '1 hour'
+	) as tracked -- we saw how full it was close to departure, so if it's not full above, it didn't fill up
 FROM
 	generate_series(
 		(select * from most_recent_weekday),
