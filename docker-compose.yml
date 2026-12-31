@@ -10,6 +10,7 @@ services:
       - .env
     environment:
       - PGHOST=db
+      - CRON_API_KEY=${CRON_API_KEY:?Set CRON_API_KEY in .env, or nothing can be scraped}
       - PGSSL=false
     volumes:
       - next_cache:/app/.next/cache
@@ -40,7 +41,9 @@ services:
       POSTGRES_USER: ${PGUSER}
       POSTGRES_PASSWORD: ${PGPASSWORD}
     ports:
-      - 5433:5432
+      # Only this machine can connect, such as through an SSH tunnel. Set
+      # PG_PUBLISH_ADDR=0.0.0.0 in .env to let others on the network connect.
+      - ${PG_PUBLISH_ADDR:-127.0.0.1}:5433:5432
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
