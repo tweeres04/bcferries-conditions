@@ -1,28 +1,42 @@
 'use client'
 
 import { ReactNode, useEffect, useRef } from 'react'
+import { useRouter } from 'next/navigation'
 import type { Chart } from 'chart.js'
 import {
+	Reading,
 	SailingLine,
+	describeToday,
 	formatMinute,
 	getStartMinute,
 	getTicks,
 	toMinute,
 } from './graphHelpers'
 
+const TODAY_COLOR = '#2563eb'
 const PAST_COLOR = '#9ca3af'
 const LONG_WEEKEND_COLOR = '#4b5563'
 const TEXT_COLOR = '#6b7280'
 const GRID_COLOR = '#e5e7eb'
 
+const REFRESH_MS = 5 * 60 * 1000
+
 type Props = {
 	sailing: string
 	dayName: string
 	lines: SailingLine[]
+	/** Today's readings so far, when the visitor picked today */
+	today?: Reading[]
 }
 
-export default function SailingGraph({ sailing, dayName, lines }: Props) {
+export default function SailingGraph({
+	sailing,
+	dayName,
+	lines,
+	today,
+}: Props) {
 	const canvasRef = useRef<HTMLCanvasElement>(null)
+	useRefresh(!!today)
 
 	useEffect(() => {
 		let chart: Chart | undefined
@@ -32,7 +46,13 @@ export default function SailingGraph({ sailing, dayName, lines }: Props) {
 		const startMinute = getStartMinute(
 			sailingMinute,
 			lines.map((l) => l.readings),
+			today,
 		)
+		const getPoints = (readings: Reading[]) =>
+			readings
+				.filter((r) => r.minute >= startMinute && r.minute <= sailingMinute)
+				.map((r) => ({ x: r.minute, y: r.percent }))
+		const todayPoints = getPoints(today ?? [])
 
 		async function draw() {
 			// Loaded here so the page doesn't wait for it when there's no graph
@@ -42,22 +62,32 @@ export default function SailingGraph({ sailing, dayName, lines }: Props) {
 			chart = new Chart(canvasRef.current, {
 				type: 'line',
 				data: {
-					datasets: lines.map((line) => ({
-						label: line.label,
-						data: line.readings
-							.filter(
-								(r) => r.minute >= startMinute && r.minute <= sailingMinute,
-							)
-							.map((r) => ({ x: r.minute, y: r.percent })),
-						borderColor: line.isLongWeekend ? LONG_WEEKEND_COLOR : PAST_COLOR,
-						backgroundColor: line.isLongWeekend
-							? LONG_WEEKEND_COLOR
-							: PAST_COLOR,
-						borderDash: line.isLongWeekend ? [6, 4] : [],
-						borderWidth: 2,
-						// Keep the bottom half of a line that's sitting on 0%
-						clip: 2,
-					})),
+					datasets: [
+						// First, so it's drawn on top
+						{
+							label: 'Today',
+							data: todayPoints,
+							borderColor: TODAY_COLOR,
+							backgroundColor: TODAY_COLOR,
+							borderWidth: 3,
+							pointRadius: todayPoints.map((_, i) =>
+								i === todayPoints.length - 1 ? 5 : 0,
+							),
+							clip: 6,
+						},
+						...lines.map((line) => ({
+							label: line.label,
+							data: getPoints(line.readings),
+							borderColor: line.isLongWeekend ? LONG_WEEKEND_COLOR : PAST_COLOR,
+							backgroundColor: line.isLongWeekend
+								? LONG_WEEKEND_COLOR
+								: PAST_COLOR,
+							borderDash: line.isLongWeekend ? [6, 4] : [],
+							borderWidth: 2,
+							// Keep the bottom half of a line that's sitting on 0%
+							clip: 2,
+						})),
+					],
 				},
 				options: {
 					animation: false,
@@ -121,10 +151,19 @@ export default function SailingGraph({ sailing, dayName, lines }: Props) {
 			cancelled = true
 			chart?.destroy()
 		}
-	}, [sailing, lines])
+	}, [sailing, lines, today])
 
 	return (
 		<figure className="not-prose my-4">
+			{today ? (
+				<p className="mb-4">
+					{describeToday(
+						today,
+						lines.map((l) => l.readings),
+						dayName,
+					)}
+				</p>
+			) : null}
 			<figcaption className="text-sm text-gray-600">
 				Space left before departure
 			</figcaption>
@@ -136,6 +175,11 @@ export default function SailingGraph({ sailing, dayName, lines }: Props) {
 				/>
 			</div>
 			<div className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-sm text-gray-600">
+				{today?.length ? (
+					<LegendItem className="border-solid border-blue-600">
+						Today
+					</LegendItem>
+				) : null}
 				{lines.some((l) => !l.isLongWeekend) ? (
 					<LegendItem className="border-solid border-gray-400">
 						Past {dayName}
@@ -149,6 +193,26 @@ export default function SailingGraph({ sailing, dayName, lines }: Props) {
 			</div>
 		</figure>
 	)
+}
+
+/** Picks up new readings, which come in every 15 minutes */
+function useRefresh(enabled: boolean) {
+	const router = useRouter()
+
+	useEffect(() => {
+		if (!enabled) return
+
+		function refresh() {
+			if (document.visibilityState === 'visible') router.refresh()
+		}
+		const interval = setInterval(refresh, REFRESH_MS)
+		document.addEventListener('visibilitychange', refresh)
+
+		return () => {
+			clearInterval(interval)
+			document.removeEventListener('visibilitychange', refresh)
+		}
+	}, [enabled, router])
 }
 
 function LegendItem({

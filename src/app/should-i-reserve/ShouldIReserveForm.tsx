@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import SelectDate from '../SelectDate'
 import SelectSailing from './SelectSailing'
 import SelectRoute from '../SelectRoute'
@@ -67,6 +68,10 @@ export default function ShouldIReserveForm({
 			? getDay(parsedDate, { in: tz('America/Vancouver') })
 			: undefined)
 	const holiday = date ? getHolidayForDate(date) : undefined
+
+	const isToday =
+		date ===
+		formatISO(TZDate.tz('America/Vancouver'), { representation: 'date' })
 
 	// Weeks without data have nothing to draw
 	const graphDates = dowEntries
@@ -155,6 +160,14 @@ export default function ShouldIReserveForm({
 								selectDate={selectValue(baseUrl, 'date')}
 								defaultValue={date}
 							/>
+							{isToday && route ? (
+								<Link
+									href={`/history?${new URLSearchParams({ route, date })}`}
+									className="content-link text-sm not-prose"
+								>
+									See how all of today&apos;s sailings are filling up →
+								</Link>
+							) : null}
 						</li>
 
 						<li>
@@ -235,6 +248,7 @@ export default function ShouldIReserveForm({
 														route={route}
 														sailing={sailing}
 														dates={graphDates}
+														today={isToday ? date : undefined}
 													/>
 												</Suspense>
 											) : null}
